@@ -417,7 +417,8 @@ def draw_text(text: si.Text, output):
                 # For inline formatting, we need to wrap while preserving spans
                 # Simple approach: wrap the full text, then re-apply formatting
                 wrapped_lines = wrap_text_to_width(full_text, available_width, p.style.value)
-                
+                search_from = 0
+
                 for wrapped_idx, wrapped_text in enumerate(wrapped_lines):
                     line_ypos = ypos + (line_offset * soft_line_height)
                     
@@ -430,8 +431,12 @@ def draw_text(text: si.Text, output):
                     
                     # Track position in wrapped text to apply formatting
                     remaining = wrapped_text
-                    pos_in_original = sum(len(wrap_text_to_width(full_text, available_width, p.style.value)[i]) + 1 
-                                         for i in range(wrapped_idx)) if wrapped_idx > 0 else 0
+                    # Locate this wrapped line in the original text. Lines are not
+                    # always separated by one space (long words are broken mid-word).
+                    pos_in_original = full_text.find(wrapped_text, search_from)
+                    if pos_in_original < 0:
+                        pos_in_original = search_from
+                    search_from = pos_in_original + len(wrapped_text)
                     
                     # Simple approach: render wrapped text with original formatting spans
                     char_pos = 0
