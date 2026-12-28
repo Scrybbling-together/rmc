@@ -334,6 +334,14 @@ def build_anchor_pos(text: tp.Optional[si.Text], extended: bool = False):
                         
                         cumulative_x = new_x
                         current_word_start_x = 0.0
+                    elif cumulative_x + char_width > available_width and current_word_chars:
+                        # The word started at the line start and is itself wider
+                        # than the line: break it here (character-level wrap).
+                        for word_k, word_char in current_word_chars:
+                            anchor_pos[word_k] = ypos + current_soft_offset
+                        current_word_chars = []
+                        current_soft_offset += soft_line_height
+                        cumulative_x = 0.0
                     
                     # Add this character
                     anchor_x_pos[k] = text.pos_x + cumulative_x

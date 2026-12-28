@@ -365,6 +365,25 @@ def wrap_text_to_width(text: str, max_width: float, style: si.ParagraphStyle) ->
 
         word_width = get_text_width_screen(word, style)
 
+        if word_width > max_width:
+            # A single word wider than the line: break it at character level,
+            # like the tablet does, instead of letting it overflow the margin.
+            if current_line:
+                lines.append(current_line)
+            if first_line and leading_spaces:
+                current_line, current_width = leading_spaces, leading_width
+            else:
+                current_line, current_width = '', 0.0
+            for char in word:
+                char_width = get_char_width_screen(char, style)
+                if current_line.strip() and current_width + char_width > max_width:
+                    lines.append(current_line)
+                    current_line, current_width = '', 0.0
+                current_line += char
+                current_width += char_width
+            first_line = False
+            continue
+
         if current_line:
             # Check if adding this word (with space) would exceed width
             test_width = current_width + space_width + word_width
